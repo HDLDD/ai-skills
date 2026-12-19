@@ -1,0 +1,20 @@
+{
+  "font_reg": "C:/Windows/Fonts/msyh.ttc",
+  "font_bold": "C:/Windows/Fonts/msyhbd.ttc",
+  "font_family": "Microsoft YaHei",
+  "colors": {
+    "white": [255, 255, 255],
+    "dim": [124, 143, 166],
+    "amber": [245, 166, 35]
+  },
+  "cards": [
+    {
+      "file": "s01.png",
+      "texts": [
+        {"text": "Manim 混合管线 · 冒烟测试", "size": 40, "y": 330, "color": "dim"},
+        {"text": "在这里写你的课题标题", "size": 82, "y": 425, "color": "white", "bold": true}
+      ],
+      "rules": [{"y": 590, "width": 160, "color": "amber"}]
+    }
+  ]
+}

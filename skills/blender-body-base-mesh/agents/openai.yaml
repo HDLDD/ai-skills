@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender 人体基础裸模"
+  short_description: "从半身低模起出连贯、有肤色的人体素体，再进脸部/头发/服装细化"
+  default_prompt: "使用 $blender-body-base-mesh 按比例表用半身低模+镜像+细分起一具连着的人体肤色底模，出正/侧/背三视图和头颈近景检查。"

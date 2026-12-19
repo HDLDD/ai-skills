@@ -1,0 +1,4 @@
+interface:
+  display_name: "角色造型与写实建模"
+  short_description: "为实时三维游戏打磨角色的五官、发型、体态、服装版型与动态贴合"
+  default_prompt: "使用 $character-atelier 检查游戏人物的体态、脸、头发和服装，按实机对照反复调整。"

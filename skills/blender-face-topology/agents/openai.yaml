@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender 五官布线与头部塑形"
+  short_description: "从低模大形到眼口环线、睫毛与发束，诊断二次元角色侧脸和表情问题"
+  default_prompt: "用 $blender-face-topology 检查这个头模的正面、侧面和眼口线流，列出最先要改的三个位置与验证动作。"

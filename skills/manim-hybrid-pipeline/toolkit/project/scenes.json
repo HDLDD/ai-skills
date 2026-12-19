@@ -1,0 +1,47 @@
+{
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "manim_module": "scenes",
+  "output": "final_1080p.mp4",
+  "subtitle_font": "Microsoft YaHei",
+  "loudnorm": {
+    "I": -14,
+    "TP": -1.5,
+    "LRA": 11
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "card",
+      "card": "s01.png",
+      "lead": 0.9,
+      "tail": 0.9,
+      "sentences": [
+        "混合管线冒烟测试,这一段是标题卡,由数据驱动生成。",
+        "中文文案与字幕都在合成层,Manim 层只有公式和几何。"
+      ]
+    },
+    {
+      "id": "s02",
+      "kind": "manim",
+      "cls": "ExFormula",
+      "lead": 0.7,
+      "tail": 0.6,
+      "sentences": [
+        "欧拉公式把五个最重要的常数联系在一起,被称为最优美的数学等式。"
+      ],
+      "title": "欧拉公式"
+    },
+    {
+      "id": "s03",
+      "kind": "manim",
+      "cls": "ExGraph",
+      "lead": 0.7,
+      "tail": 0.6,
+      "sentences": [
+        "正弦曲线由数值采样直接绘制,采样步长显式指定,避免混叠假振荡。"
+      ],
+      "title": "正弦曲线"
+    }
+  ],
+  "episode_title": "示例课程 · 冒烟测试"
+}

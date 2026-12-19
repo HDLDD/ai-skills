@@ -1,0 +1,4 @@
+interface:
+  display_name: "云阙 · 太阳朋克建筑设计"
+  short_description: "从参考图设计有独立轮廓、真实光影和连续步行空间的未来建筑"
+  default_prompt: "使用 $solarpunk-architecture 为云阙设计一组可步行的建筑，对照参考图检查轮廓、材质和空间体验。"

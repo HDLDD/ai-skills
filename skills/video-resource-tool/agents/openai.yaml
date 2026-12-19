@@ -1,0 +1,6 @@
+interface:
+  display_name: "视频资源工具"
+  short_description: "获取视频、音频和字幕，提取关键帧并在本地转写和核对讲解"
+  default_prompt: "使用 $video-resource-tool 获取我指定的视频资源，按时间点核对口述和画面，并说明验证范围。"
+policy:
+  allow_implicit_invocation: true

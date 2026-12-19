@@ -1,0 +1,23 @@
+{
+  "skill_name": "pptx-pdf-obsidian-notes",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "把这个 PPTX 课件按章切片成 Obsidian 笔记：整页幻灯片都要显示，同类页可以合并，但不要堆到文末；公式用 Obsidian 能渲染的写法。",
+      "expected_output": "生成课程索引、章索引、正文和扩展笔记；保留策略被记录；每页整页图紧跟讲解；verify_notes HARD=0。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "这个 PDF 是扫描件，帮我做成可复习的 Obsidian 笔记。先检查有没有文本层，没有就提示需要 OCR；不要编造看不清的公式。",
+      "expected_output": "检测 needs_ocr；生成页面渲染和抽取结果；对无文本层页面标注待 OCR/待核对；不伪造 OCR 内容。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "检查这套课件笔记有没有漏页、断链、坏公式，并告诉我哪些页面还没有被正文引用。",
+      "expected_output": "运行 verify_notes；输出 HARD/SOFT 明细；列出漏页、重复引用、缺失图片、断链和公式问题。",
+      "files": []
+    }
+  ]
+}

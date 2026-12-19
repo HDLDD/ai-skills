@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "NotoSansSC"; src: url("assets/fonts/NotoSansSC-VF.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "NotoSerifSC"; src: url("assets/fonts/NotoSerifSC-VF.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Arial Black"; src: local("Arial Black"); }
+      @font-face { font-family: "YouYuan"; src: local("YouYuan"); }
+      @font-face { font-family: "Comic Sans MS"; src: local("Comic Sans MS"); }
+      @font-face { font-family: "Consolas"; src: local("Consolas"); }
+
+      :root {
+        --sans: "NotoSansSC", "Arial", sans-serif;
+        --serif: "NotoSerifSC", Georgia, serif;
+        --mono: "Consolas", monospace;
+        --black: "Arial Black", "NotoSansSC", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b0b0d; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .stage { position: absolute; inset: 0; overflow: hidden; }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+
+      /* ================= 01 KINETIC TYPE ================= */
+      .kt { background: #f1ede3; color: #111; }
+      .kt-grid {
+        position: absolute; inset: 0; z-index: 1;
+        background-image:
+          linear-gradient(90deg, rgba(0,0,0,.075) 1px, transparent 1px),
+          linear-gradient(0deg, rgba(0,0,0,.075) 1px, transparent 1px);
+        background-size: 80px 80px;
+      }
+      .kt-grid-inv {
+        position: absolute; inset: 0; z-index: 1; opacity: 0;
+        background-image:
+          linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px),
+          linear-gradient(0deg, rgba(255,255,255,.12) 1px, transparent 1px);
+        background-size: 80px 80px;
+      }
+      .kt-label {
+        position: absolute; left: 64px; top: 52px; z-index: 8;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .22em; color: #111;
+      }
+      .kt-rule {
+        position: absolute; left: 64px; top: 82px; width: 180px; height: 1px; background: #111; z-index: 8;
+      }
+      .kt-word {
+        position: absolute; z-index: 5; font-family: var(--black); font-weight: 900;
+        font-size: 300px; line-height: .82; letter-spacing: -.07em; white-space: nowrap;
+        will-change: transform, clip-path;
+      }
+      .kt-make { left: 86px; top: 120px; color: #111; }
+      .kt-a { left: 1220px; top: 200px; color: #d0342c; }
+      .kt-film { left: 86px; top: 548px; color: #111; }
+      .kt-frame {
+        position: absolute; left: 760px; top: 196px; width: 900px; height: 566px;
+        border: 3px solid #f1ede3; z-index: 3; opacity: 0;
+        box-shadow: 0 0 0 1px rgba(0,0,0,.1);
+      }
+      .kt-frame::before, .kt-frame::after {
+        content: ""; position: absolute; background: #f1ede3;
+      }
+      .kt-frame::before { left: 18px; top: -18px; width: 30px; height: 30px; }
+      .kt-frame::after { right: 18px; bottom: -18px; width: 30px; height: 30px; }
+      .kt-bar {
+        position: absolute; left: 700px; top: 196px; width: 18px; height: 566px;
+        background: #d0342c; z-index: 4; opacity: 0; transform-origin: top center;
+      }
+      .kt-cut {
+        position: absolute; left: 50%; top: 50%; z-index: 9;
+        transform: translate(-50%, -50%) scale(.6); opacity: 0;
+        font-family: var(--black); font-weight: 900; font-size: 360px; letter-spacing: -.08em;
+        color: #d0342c; white-space: nowrap;
+      }
+      .kt-flash { position: absolute; inset: 0; z-index: 20; background: #f1ede3; opacity: 0; }
+      .kt-note {
+        position: absolute; right: 64px; bottom: 54px; z-index: 8;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: #111;
+      }
+
+      /* ================= 02 2D CEL ================= */
+      .cel { background: #f7f4ec; }
+      .cel-paper {
+        position: absolute; inset: 0; z-index: 0;
+        background:
+          radial-gradient(circle at 20% 10%, rgba(0,0,0,.035), transparent 45%),
+          radial-gradient(circle at 80% 70%, rgba(0,0,0,.03), transparent 50%),
+          #f7f4ec;
+      }
+      .cel-label {
+        position: absolute; left: 64px; top: 52px; z-index: 9;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .22em; color: #1b1b1b;
+      }
+      .cel-sub {
+        position: absolute; left: 64px; top: 78px; z-index: 9;
+        font-family: "Comic Sans MS", "YouYuan", var(--mono); font-size: 16px; color: #b02a22;
+        transform: rotate(-2deg);
+      }
+      .cel-stamp {
+        position: absolute; right: 120px; top: 120px; z-index: 10;
+        border: 5px solid #d0342c; color: #d0342c; padding: 8px 20px 12px;
+        font-family: var(--black); font-size: 64px; letter-spacing: -.03em;
+        transform: rotate(-9deg) scale(1.6); opacity: 0;
+      }
+      .cel-arrow {
+        position: absolute; right: 220px; bottom: 120px; z-index: 9;
+        font-family: "Comic Sans MS", var(--mono); font-size: 26px; color: #1b1b1b; opacity: .55;
+        transform: rotate(-5deg);
+      }
+      #cel-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; }
+
+      /* ================= 03 PAPER CUTOUT ================= */
+      .cut { background: #f0e4cc; }
+      .cut-label {
+        position: absolute; left: 64px; top: 52px; z-index: 9;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .22em; color: #1f2a44;
+      }
+      .cut-title {
+        position: absolute; left: 60px; top: 92px; z-index: 8;
+        font-family: var(--serif); font-weight: 900; font-size: 104px; letter-spacing: -.04em;
+        color: #1f2a44; background: #f7efdd; padding: 2px 22px 8px;
+        box-shadow: 12px 12px 0 #d94f3d; transform: rotate(-2deg);
+      }
+      .cut-sub {
+        position: absolute; left: 68px; top: 220px; z-index: 8;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: #1f2a44;
+      }
+      #cut-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; }
+      .cut-grain {
+        position: absolute; inset: 0; z-index: 15; pointer-events: none; opacity: .14; mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+      }
+
+      /* ================= 04 PIXEL / GLITCH ================= */
+      .px { background: #050510; }
+      #pxc {
+        position: absolute; inset: 0; width: 1920px; height: 1080px;
+        image-rendering: pixelated; image-rendering: crisp-edges;
+      }
+      .px-scan {
+        position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: .42;
+        background: repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 2px, transparent 2px 5px);
+      }
+      .px-vig {
+        position: absolute; inset: 0; z-index: 7; pointer-events: none;
+        background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,.7) 100%);
+      }
+      .px-label {
+        position: absolute; left: 64px; top: 52px; z-index: 9;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .22em; color: #8ff6ff;
+        text-shadow: 0 0 10px rgba(0,229,255,.8);
+      }
+      .px-title {
+        position: absolute; left: 58px; top: 92px; z-index: 9;
+        font-family: var(--mono); font-weight: 700; font-size: 96px; letter-spacing: .06em;
+        color: #f4e9d6; text-shadow: 6px 0 #ff2fb9, -6px 0 #00e5ff, 0 0 26px rgba(255,47,185,.55);
+      }
+      .px-caption {
+        position: absolute; right: 64px; bottom: 54px; z-index: 9;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .22em; color: rgba(143,246,255,.7);
+      }
+      .px-flash { position: absolute; inset: 0; z-index: 20; background: #f4e9d6; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1920" data-height="1080">
+      <div class="stage">
+        <!-- 01 KINETIC TYPE -->
+        <section id="kt" class="scene clip kt" data-start="0" data-duration="4" data-track-index="0">
+          <div class="kt-grid"></div>
+          <div class="kt-grid-inv" id="kt-grid-inv"></div>
+          <div class="kt-label" id="kt-label">01 / KINETIC TYPE</div>
+          <div class="kt-rule" id="kt-rule"></div>
+          <div class="kt-word kt-make" id="kt-make">MAKE</div>
+          <div class="kt-word kt-a" id="kt-a">A</div>
+          <div class="kt-word kt-film" id="kt-film">FILM</div>
+          <div class="kt-frame" id="kt-frame"></div>
+          <div class="kt-bar" id="kt-bar"></div>
+          <div class="kt-cut" id="kt-cut">CUT</div>
+          <div class="kt-note" id="kt-note">TYPE IS THE ACTOR</div>
+          <div class="kt-flash" id="kt-flash"></div>
+        </section>
+
+        <!-- 02 2D CEL -->
+        <section id="cel" class="scene clip cel" data-start="4" data-duration="4" data-track-index="0">
+          <div class="cel-paper"></div>
+          <div class="cel-label">02 / 2D CEL</div>
+          <div class="cel-sub">RUN → JUMP → LAND</div>
+          <svg id="cel-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+            <defs>
+              <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="7" result="n" />
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+            </defs>
+            <g filter="url(#rough)">
+              <rect x="120" y="210" width="480" height="560" fill="#fbf8f0" stroke="#1b1b1b" stroke-width="3" />
+              <rect x="720" y="210" width="480" height="560" fill="#fbf8f0" stroke="#1b1b1b" stroke-width="3" />
+              <rect id="cel-panel3" x="1320" y="210" width="480" height="560" fill="#fbf8f0" stroke="#1b1b1b" stroke-width="3" />
+              <path d="M 100 790 Q 500 782 960 790 T 1820 786" fill="none" stroke="#1b1b1b" stroke-width="4" />
+              <path d="M 160 250 L 240 250 M 160 270 L 210 270" stroke="#d0342c" stroke-width="3" />
+              <path d="M 760 700 L 900 700 M 790 730 L 940 730 M 820 760 L 900 760" stroke="#1b1b1b" stroke-width="3" opacity=".35" />
+              <path d="M 1380 300 L 1520 300 M 1420 330 L 1560 330" stroke="#1b1b1b" stroke-width="3" opacity=".4" />
+              <text x="150" y="250" font-family="Comic Sans MS, monospace" font-size="26" fill="#1b1b1b" opacity=".55">1. RUN</text>
+              <text x="750" y="250" font-family="Comic Sans MS, monospace" font-size="26" fill="#1b1b1b" opacity=".55">2. JUMP</text>
+              <text x="1350" y="250" font-family="Comic Sans MS, monospace" font-size="26" fill="#1b1b1b" opacity=".55">3. LAND</text>
+              <g id="cel-char" transform="translate(180,690)">
+                <g id="cel-leg-b" transform="translate(0,0) rotate(0)">
+                  <line x1="0" y1="0" x2="0" y2="96" stroke="#1b1b1b" stroke-width="9" stroke-linecap="round" />
+                  <line x1="0" y1="96" x2="18" y2="112" stroke="#1b1b1b" stroke-width="8" stroke-linecap="round" />
+                </g>
+                <g id="cel-arm-b" transform="translate(0,-118) rotate(0)">
+                  <line x1="0" y1="0" x2="0" y2="78" stroke="#1b1b1b" stroke-width="8" stroke-linecap="round" />
+                </g>
+                <line x1="0" y1="-132" x2="0" y2="0" stroke="#1b1b1b" stroke-width="10" stroke-linecap="round" />
+                <circle cx="0" cy="-178" r="42" fill="#fbf8f0" stroke="#1b1b1b" stroke-width="6" />
+                <path d="M -42 -150 Q 0 -128 42 -150 L 36 -138 Q 0 -118 -36 -138 Z" fill="#d0342c" />
+                <circle cx="-14" cy="-184" r="4" fill="#1b1b1b" />
+                <circle cx="10" cy="-184" r="4" fill="#1b1b1b" />
+                <path d="M -10 -166 Q 0 -158 10 -166" fill="none" stroke="#1b1b1b" stroke-width="3" />
+                <g id="cel-leg-f" transform="translate(0,0) rotate(0)">
+                  <line x1="0" y1="0" x2="0" y2="96" stroke="#1b1b1b" stroke-width="9" stroke-linecap="round" />
+                  <line x1="0" y1="96" x2="18" y2="112" stroke="#1b1b1b" stroke-width="8" stroke-linecap="round" />
+                </g>
+                <g id="cel-arm-f" transform="translate(0,-118) rotate(0)">
+                  <line x1="0" y1="0" x2="0" y2="78" stroke="#1b1b1b" stroke-width="8" stroke-linecap="round" />
+                </g>
+              </g>
+              <rect id="cel-red-frame" x="1320" y="210" width="480" height="560" fill="none" stroke="#d0342c" stroke-width="6" opacity="0" />
+            </g>
+          </svg>
+          <div class="cel-stamp" id="cel-stamp">CUT!</div>
+        </section>
+
+        <!-- 03 PAPER CUTOUT -->
+        <section id="cut" class="scene clip cut" data-start="8" data-duration="4" data-track-index="0">
+          <svg id="cut-svg" viewBox="0 0 1920 1080" aria-hidden="true">
+            <defs>
+              <filter id="paperShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="14" dy="16" stdDeviation="0" flood-color="#1f2a44" flood-opacity="0.16" />
+              </filter>
+            </defs>
+            <rect width="1920" height="1080" fill="#f0e4cc" />
+            <circle cx="1480" cy="230" r="170" fill="#d94f3d" />
+            <g id="cut-back" filter="url(#paperShadow)">
+              <polygon points="0,430 220,430 220,900 0,900" fill="#6b7f6a" />
+              <polygon points="240,380 430,380 430,900 240,900" fill="#3f5a7a" />
+              <polygon points="450,450 620,450 620,900 450,900" fill="#8a9b7c" />
+              <polygon points="640,360 840,360 840,900 640,900" fill="#3f5a7a" />
+              <polygon points="1200,400 1400,400 1400,900 1200,900" fill="#6b7f6a" />
+              <polygon points="1420,330 1660,330 1660,900 1420,900" fill="#3f5a7a" />
+              <polygon points="1680,420 1920,420 1920,900 1680,900" fill="#8a9b7c" />
+            </g>
+            <g id="cut-mid" filter="url(#paperShadow)">
+              <rect x="0" y="620" width="340" height="280" fill="#d9b48f" />
+              <rect x="360" y="680" width="300" height="220" fill="#c9553f" />
+              <rect x="1120" y="650" width="330" height="250" fill="#d9b48f" />
+              <rect x="1500" y="600" width="420" height="300" fill="#c9553f" />
+              <rect x="0" y="840" width="1920" height="240" fill="#e7d3ae" />
+              <rect x="0" y="940" width="1920" height="12" fill="#1f2a44" opacity=".25" />
+            </g>
+            <g id="cut-film" filter="url(#paperShadow)">
+              <path d="M -50 120 Q 500 170 980 120 T 1970 130" fill="none" stroke="#1f2a44" stroke-width="44" />
+              <g fill="#f0e4cc">
+                <rect x="120" y="112" width="22" height="14" transform="rotate(4 131 119)" />
+                <rect x="260" y="122" width="22" height="14" transform="rotate(3 271 129)" />
+                <rect x="400" y="130" width="22" height="14" transform="rotate(2 411 137)" />
+                <rect x="540" y="136" width="22" height="14" transform="rotate(1 551 143)" />
+                <rect x="680" y="138" width="22" height="14" />
+                <rect x="820" y="136" width="22" height="14" transform="rotate(-1 831 143)" />
+                <rect x="960" y="130" width="22" height="14" />
+                <rect x="1100" y="124" width="22" height="14" />
+                <rect x="1240" y="120" width="22" height="14" />
+                <rect x="1380" y="120" width="22" height="14" />
+                <rect x="1520" y="122" width="22" height="14" />
+                <rect x="1660" y="126" width="22" height="14" />
+              </g>
+            </g>
+            <g id="pup" transform="translate(220,700)">
+              <g id="p-leg-b" transform="translate(-16,-10) rotate(0)">
+                <rect x="-11" y="0" width="22" height="92" rx="11" fill="#3f5a7a" />
+                <g id="p-shin-b" transform="translate(0,92) rotate(0)">
+                  <rect x="-10" y="0" width="20" height="82" rx="10" fill="#3f5a7a" />
+                  <rect x="-13" y="80" width="36" height="16" rx="8" fill="#1f2a44" />
+                </g>
+              </g>
+              <g id="p-arm-b" transform="translate(-42,-142) rotate(0)">
+                <rect x="-10" y="0" width="20" height="78" rx="10" fill="#a84432" />
+                <g id="p-fore-b" transform="translate(0,78) rotate(0)">
+                  <rect x="-8" y="0" width="16" height="64" rx="8" fill="#b64a38" />
+                  <circle cx="0" cy="68" r="10" fill="#f1d3b0" />
+                </g>
+              </g>
+              <rect x="-40" y="-166" width="80" height="166" rx="32" fill="#c9553f" filter="url(#paperShadow)" />
+              <path d="M -26 -160 L 0 -110 L 26 -160 Z" fill="#f7efdd" />
+              <circle cx="0" cy="-212" r="44" fill="#f1d3b0" />
+              <path d="M -46 -224 Q 0 -276 46 -224 L 46 -212 Q 0 -246 -46 -212 Z" fill="#3f5a7a" />
+              <circle cx="-15" cy="-216" r="4" fill="#1f2a44" />
+              <circle cx="11" cy="-216" r="4" fill="#1f2a44" />
+              <path d="M -10 -198 Q 0 -190 10 -198" fill="none" stroke="#1f2a44" stroke-width="3" />
+              <g id="p-leg-f" transform="translate(16,-10) rotate(0)">
+                <rect x="-11" y="0" width="22" height="92" rx="11" fill="#1f2a44" />
+                <g id="p-shin-f" transform="translate(0,92) rotate(0)">
+                  <rect x="-10" y="0" width="20" height="82" rx="10" fill="#1f2a44" />
+                  <rect x="-13" y="80" width="36" height="16" rx="8" fill="#d9b48f" />
+                </g>
+              </g>
+              <g id="p-arm-f" transform="translate(42,-142) rotate(0)">
+                <rect x="-10" y="0" width="20" height="78" rx="10" fill="#a84432" />
+                <g id="p-fore-f" transform="translate(0,78) rotate(0)">
+                  <rect x="-8" y="0" width="16" height="64" rx="8" fill="#b64a38" />
+                  <circle cx="0" cy="68" r="10" fill="#f1d3b0" />
+                </g>
+              </g>
+            </g>
+            <g transform="translate(1560,430)">
+              <g id="cut-scissors">
+                <polygon points="-10,0 250,58 250,86 -10,40" fill="#9aa3ad" />
+                <polygon points="-10,0 250,-58 250,-86 -10,-40" fill="#c7ced6" />
+                <circle cx="0" cy="0" r="18" fill="#d9b48f" stroke="#1f2a44" stroke-width="4" />
+              </g>
+            </g>
+            <rect id="cut-frame" x="980" y="380" width="520" height="560" fill="none" stroke="#f7efdd" stroke-width="34" opacity="0" filter="url(#paperShadow)" />
+          </svg>
+          <div class="cut-label">03 / PAPER CUTOUT</div>
+          <div class="cut-title">CUT</div>
+          <div class="cut-sub">JOINTED PAPER / 12 FPS</div>
+          <div class="cut-grain"></div>
+        </section>
+
+        <!-- 04 PIXEL / GLITCH -->
+        <section id="px" class="scene clip px" data-start="12" data-duration="4" data-track-index="0">
+          <canvas id="pxc" width="160" height="90"></canvas>
+          <div class="px-scan"></div>
+          <div class="px-vig"></div>
+          <div class="px-label">04 / PIXEL / GLITCH</div>
+          <div class="px-title">SIGNAL</div>
+          <div class="px-caption">8-BIT / CRT / DATAMOSH</div>
+          <div class="px-flash" id="px-flash"></div>
+        </section>
+      </div>
+
+      <audio id="bed-kt" src="assets/audio/kt.wav" data-start="0" data-duration="4" data-track-index="10" data-volume="0.55"></audio>
+      <audio id="bed-cel" src="assets/audio/cel.wav" data-start="4" data-duration="4" data-track-index="11" data-volume="0.55"></audio>
+      <audio id="bed-cut" src="assets/audio/cut.wav" data-start="8" data-duration="4" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="bed-px" src="assets/audio/px.wav" data-start="12" data-duration="4" data-track-index="13" data-volume="0.55"></audio>
+    </div>
+
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+
+        /* -------- 01 KINETIC TYPE -------- */
+        tl.fromTo("#kt-make", { clipPath: "inset(0 0 100% 0)", y: 90 }, { clipPath: "inset(0 0 0% 0)", y: 0, duration: 0.45, ease: "power4.out" }, 0.1);
+        tl.fromTo("#kt-a", { scale: 0, rotate: 90, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: 0.32, ease: "back.out(1.7)" }, 0.75);
+        tl.fromTo("#kt-film", { x: 1150, clipPath: "inset(0 100% 0 0)" }, { x: 0, clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power4.out" }, 1.25);
+        tl.fromTo("#kt-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, 0.25);
+        tl.to("#kt", { backgroundColor: "#101010", duration: 0.25, ease: "none" }, 2.0);
+        tl.to("#kt-grid-inv", { opacity: 1, duration: 0.25 }, 2.0);
+        tl.to("#kt-label", { color: "#f1ede3", duration: 0.25 }, 2.0);
+        tl.to("#kt-note", { color: "#f1ede3", duration: 0.25 }, 2.0);
+        tl.to("#kt-make", { color: "#f1ede3", scale: 0.56, x: 0, y: 60, duration: 0.35, ease: "power3.inOut" }, 2.05);
+        tl.to("#kt-a", { color: "#ff4b3e", scale: 0.56, x: -1130, y: 240, duration: 0.35, ease: "power3.inOut" }, 2.05);
+        tl.to("#kt-film", { color: "#f1ede3", scale: 0.56, x: 0, y: 200, duration: 0.35, ease: "power3.inOut" }, 2.05);
+        tl.fromTo("#kt-frame", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power2.out" }, 2.15);
+        tl.fromTo("#kt-bar", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.35, ease: "none" }, 2.2);
+        tl.to("#kt-make", { opacity: 0, duration: 0.15 }, 3.05);
+        tl.to("#kt-a", { opacity: 0, duration: 0.15 }, 3.05);
+        tl.to("#kt-film", { opacity: 0, duration: 0.15 }, 3.05);
+        tl.to("#kt-frame", { opacity: 0, duration: 0.15 }, 3.05);
+        tl.to("#kt-bar", { opacity: 0, duration: 0.15 }, 3.05);
+        tl.fromTo("#kt-cut", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power4.out" }, 3.15);
+        tl.to("#kt-cut", { x: 12, duration: 0.05 }, 3.55).to("#kt-cut", { x: -8, duration: 0.05 }, 3.6).to("#kt-cut", { x: 0, duration: 0.05 }, 3.65);
+        tl.to("#kt-flash", { opacity: 0.9, duration: 0.04 }, 3.86).to("#kt-flash", { opacity: 0, duration: 0.08 }, 3.9);
+
+        /* -------- 02 2D CEL -------- */
+        const celState = { p: 0 };
+        const cel = {
+          char: document.getElementById("cel-char"),
+          legB: document.getElementById("cel-leg-b"),
+          legF: document.getElementById("cel-leg-f"),
+          armB: document.getElementById("cel-arm-b"),
+          armF: document.getElementById("cel-arm-f"),
+        };
+        function drawCel() {
+          const p = celState.p;
+          const frame = Math.floor(p * 48);
+          const phase = (frame * Math.PI * 2) / 8 + Math.PI / 4;
+          const jumpT = p > 0.5 && p < 0.8 ? (p - 0.5) / 0.3 : 0;
+          const jump = jumpT > 0 ? Math.sin(jumpT * Math.PI) * 230 : 0;
+          const landed = p >= 0.8;
+          const x = 180 + Math.min(p / 0.8, 1) * 1230;
+          const bob = landed ? 0 : Math.abs(Math.sin(phase)) * 8;
+          const y = 690 - jump - bob;
+          cel.char.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ")");
+
+          let armB = 0, armF = 0, legB = 0, legF = 0;
+          if (jumpT > 0) {
+            const t = Math.sin(jumpT * Math.PI);
+            armB = -130 * t; armF = 130 * t; legB = 55 * t; legF = -55 * t;
+          } else if (landed) {
+            armB = 12 * Math.sin(phase * 0.5);
+            armF = -145 + 15 * Math.sin(phase);
+            legB = 4; legF = -4;
+          } else {
+            const s = Math.sin(phase);
+            armB = s * 34; armF = -s * 34; legB = -s * 36; legF = s * 36;
+          }
+          cel.armB.setAttribute("transform", "translate(-6,-118) rotate(" + armB.toFixed(1) + ")");
+          cel.armF.setAttribute("transform", "translate(6,-118) rotate(" + armF.toFixed(1) + ")");
+          cel.legB.setAttribute("transform", "translate(-8,0) rotate(" + legB.toFixed(1) + ")");
+          cel.legF.setAttribute("transform", "translate(8,0) rotate(" + legF.toFixed(1) + ")");
+        }
+        tl.to(celState, { p: 1, duration: 4, ease: "none", onUpdate: drawCel }, 4);
+        tl.to("#cel-red-frame", { opacity: 1, duration: 0.1 }, 7.35);
+        tl.fromTo("#cel-stamp", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.16, ease: "power4.in" }, 7.45);
+        tl.to("#cel-stamp", { rotate: -6, duration: 0.2 }, 7.6);
+
+        /* -------- 03 PAPER CUTOUT -------- */
+        const cutState = { p: 0 };
+        const pup = {
+          root: document.getElementById("pup"),
+          legB: document.getElementById("p-leg-b"),
+          shinB: document.getElementById("p-shin-b"),
+          legF: document.getElementById("p-leg-f"),
+          shinF: document.getElementById("p-shin-f"),
+          armB: document.getElementById("p-arm-b"),
+          foreB: document.getElementById("p-fore-b"),
+          armF: document.getElementById("p-arm-f"),
+          foreF: document.getElementById("p-fore-f"),
+        };
+        function drawCut() {
+          const p = cutState.p;
+          const frame = Math.floor(p * 48);
+          const phase = (frame * Math.PI * 2) / 8 + Math.PI / 4;
+          const walking = p < 0.78;
+          const x = 220 + Math.min(p / 0.78, 1) * 980;
+          const bob = walking ? Math.abs(Math.sin(phase)) * 6 : 0;
+          pup.root.setAttribute("transform", "translate(" + x.toFixed(1) + "," + (700 - bob).toFixed(1) + ")");
+          let hipB = 0, hipF = 0, kneeB = 0, kneeF = 0, armB = 0, armF = 0, foreB = 0, foreF = 0;
+          if (walking) {
+            const s = Math.sin(phase);
+            hipB = -s * 25; hipF = s * 25;
+            kneeB = Math.max(0, s) * 38; kneeF = Math.max(0, -s) * 38;
+            armB = s * 22; armF = -s * 22;
+            foreB = 12; foreF = 12;
+          } else {
+            armF = -155 + 10 * Math.sin(phase); foreF = 18;
+            armB = 12; foreB = 10;
+          }
+          pup.legB.setAttribute("transform", "translate(-16,-10) rotate(" + hipB.toFixed(1) + ")");
+          pup.shinB.setAttribute("transform", "translate(0,92) rotate(" + kneeB.toFixed(1) + ")");
+          pup.legF.setAttribute("transform", "translate(16,-10) rotate(" + hipF.toFixed(1) + ")");
+          pup.shinF.setAttribute("transform", "translate(0,92) rotate(" + kneeF.toFixed(1) + ")");
+          pup.armB.setAttribute("transform", "translate(-42,-142) rotate(" + armB.toFixed(1) + ")");
+          pup.foreB.setAttribute("transform", "translate(0,78) rotate(" + foreB.toFixed(1) + ")");
+          pup.armF.setAttribute("transform", "translate(42,-142) rotate(" + armF.toFixed(1) + ")");
+          pup.foreF.setAttribute("transform", "translate(0,78) rotate(" + foreF.toFixed(1) + ")");
+        }
+        tl.to(cutState, { p: 1, duration: 4, ease: "none", onUpdate: drawCut }, 8);
+        tl.to("#cut-back", { x: -30, duration: 4, ease: "none" }, 8);
+        tl.to("#cut-mid", { x: 30, duration: 4, ease: "none" }, 8);
+        tl.fromTo("#cut-scissors", { x: 320, rotate: 0 }, { x: 0, duration: 0.55, ease: "power3.out" }, 10.55);
+        tl.to("#cut-scissors", { rotate: -18, duration: 0.12, ease: "power2.in" }, 11.1);
+        tl.to("#cut-scissors", { rotate: 0, duration: 0.1, ease: "power2.out" }, 11.22);
+        tl.fromTo("#cut-frame", { opacity: 0, scale: 1.3, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: "power4.out" }, 11.3);
+
+        /* -------- 04 PIXEL / GLITCH -------- */
+        const pxc = document.getElementById("pxc");
+        const pxctx = pxc.getContext("2d");
+        const pxoff = document.createElement("canvas");
+        pxoff.width = 160; pxoff.height = 90;
+        const pxo = pxoff.getContext("2d");
+        const pxState = { p: 0 };
+        const city = [
+          [8, 48, 14, 26], [24, 38, 12, 36], [38, 52, 16, 22], [56, 42, 10, 32],
+          [68, 56, 14, 18], [84, 46, 12, 28], [98, 54, 16, 20], [116, 40, 12, 34],
+          [130, 50, 14, 24], [146, 44, 10, 30]
+        ];
+        function pxRect(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, w | 0, h | 0); }
+        function drawPx() {
+          const p = pxState.p;
+          const frame = Math.floor(p * 48);
+          const ctx = pxo;
+          pxRect(ctx, 0, 0, 160, 90, "#070713");
+          pxRect(ctx, 0, 34, 160, 1, "#1a2a4a");
+          for (let y = 0; y < 34; y += 3) {
+            pxRect(ctx, 0, y, 160, 1, y % 6 === 0 ? "#0b0b1f" : "#090918");
+          }
+          pxRect(ctx, 124, 9, 14, 14, "#ff2fb9");
+          pxRect(ctx, 127, 12, 8, 8, "#ffb3e6");
+          for (const [x, y, w, h] of city) {
+            pxRect(ctx, x, y, w, h, "#14264a");
+            pxRect(ctx, x, y, 1, h, "#1e3a5f");
+            for (let wy = y + 3; wy < y + h - 2; wy += 5) {
+              for (let wx = x + 3; wx < x + w - 2; wx += 5) {
+                if ((wx + wy + frame) % 7 === 0) pxRect(ctx, wx, wy, 1, 1, "#8ff6ff");
+              }
+            }
+          }
+          pxRect(ctx, 0, 74, 160, 16, "#0b0b1a");
+          const scroll = (p * 60) % 8;
+          for (let x = -8; x < 168; x += 8) {
+            pxRect(ctx, x + scroll, 76, 4, 3, "#f4e9d6");
+            pxRect(ctx, x + scroll, 84, 4, 3, "#f4e9d6");
+          }
+          const cx = 18 + p * 104;
+          const cy = 66;
+          const leg = frame % 2;
+          pxRect(ctx, cx, cy, 6, 7, "#f4e9d6");
+          pxRect(ctx, cx + 1, cy - 4, 4, 4, "#f1d3b0");
+          pxRect(ctx, cx + 1, cy - 6, 4, 2, "#ff2fb9");
+          pxRect(ctx, cx - 2, cy + 1, 2, 3, "#8ff6ff");
+          pxRect(ctx, cx + 6, cy + 2, 3, 2, "#8ff6ff");
+          pxRect(ctx, cx + 1, cy + 7, 2, 4 + leg, "#f4e9d6");
+          pxRect(ctx, cx + 4, cy + 7, 2, 4 + (1 - leg), "#f4e9d6");
+
+          const glitch = p > 0.55;
+          pxctx.clearRect(0, 0, 160, 90);
+          if (!glitch) {
+            pxctx.drawImage(pxoff, 0, 0);
+          } else {
+            const seed = Math.floor(p * 1000);
+            for (let sy = 0; sy < 90; sy += 3) {
+              const off = Math.sin(seed * 0.13 + sy * 0.7) * (p > 0.8 ? 7 : 3);
+              pxctx.drawImage(pxoff, 0, sy, 160, 3, off | 0, sy, 160, 3);
+            }
+            pxctx.globalAlpha = 0.35;
+            pxctx.drawImage(pxoff, 2, 0);
+            pxctx.fillStyle = "#ff2fb9";
+            pxctx.globalAlpha = 0.22;
+            pxctx.fillRect(0, 38 + (frame % 5) * 6, 160, 2);
+            pxctx.fillStyle = "#00e5ff";
+            pxctx.fillRect(0, 54 - (frame % 4) * 5, 160, 2);
+            pxctx.globalAlpha = 1;
+          }
+          if (p > 0.8) {
+            const num = p < 0.87 ? "3" : p < 0.94 ? "2" : "1";
+            pxctx.fillStyle = "#f4e9d6";
+            pxctx.font = "30px Consolas, monospace";
+            pxctx.textAlign = "center";
+            pxctx.fillText(num, 80, 58);
+            pxctx.strokeStyle = "#ff2fb9";
+            pxctx.lineWidth = 1;
+            pxctx.beginPath();
+            pxctx.arc(80, 48, 22, 0, Math.PI * 2);
+            pxctx.stroke();
+          }
+          if (p > 0.96) {
+            pxctx.globalAlpha = Math.min(1, (p - 0.96) / 0.04);
+            pxctx.fillStyle = "#f4e9d6";
+            pxctx.fillRect(0, 0, 160, 90);
+            pxctx.globalAlpha = 1;
+          }
+        }
+        tl.to(pxState, { p: 1, duration: 4, ease: "none", onUpdate: drawPx }, 12);
+        tl.to("#px-flash", { opacity: 0.85, duration: 0.04 }, 15.9).to("#px-flash", { opacity: 0, duration: 0.08 }, 15.94);
+
+        document.fonts.ready.then(function () {
+          drawCel();
+          drawCut();
+          drawPx();
+          window.__timelines = window.__timelines || {};
+          window.__timelines["main"] = tl;
+          tl.seek(0);
+          if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+        });
+      })();
+    </script>
+  </body>
+</html>

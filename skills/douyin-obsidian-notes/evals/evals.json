@@ -1,0 +1,19 @@
+{
+  "skill_name": "douyin-obsidian-notes",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "single-douyin-transcribe-to-note",
+      "prompt": "把这条抖音转录成笔记：<真实 v.douyin.com 短链，验收时由用户提供>",
+      "expected_output": "work 目录有 meta.json/transcript.txt；vault 有一篇 01 笔记带出处与截图；verify_course 通过",
+      "files": []
+    },
+    {
+      "id": 2,
+      "eval_name": "douyin-series-course-skeleton",
+      "prompt": "这三条抖音是一个系列课，先建库骨架并采集第一条：<links.json 三条真实链接>",
+      "expected_output": "meta.json 3 页；manifest 建章/讲文件夹与抖音措辞索引；acquire 第一条出 transcript；status 显示其余待媒体",
+      "files": []
+    }
+  ]
+}
